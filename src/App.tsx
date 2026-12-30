@@ -15,6 +15,7 @@
 
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { Layout } from '@/components/layout';
 import { ErrorBoundary, RouteErrorBoundary } from '@/components/common';
@@ -149,9 +150,11 @@ const router = createBrowserRouter([
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <RouterProvider router={router} />
-      </ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

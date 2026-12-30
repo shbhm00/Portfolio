@@ -11,7 +11,7 @@
     <meta name="keywords" content="Shubham Mishra, Software Engineer, React Native Developer, React Developer, Mobile Development, Video Streaming, Performance Optimization, Noida, India" />
     <meta name="author" content="Shubham Mishra" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#14b8a6" />
+    <meta name="theme-color" content="#09090b" />
     <link rel="canonical" href="https://codewithshubham.me/" />
 
     <!-- Open Graph / Facebook -->
@@ -34,17 +34,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Preconnect to Google Fonts for performance -->
+    <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Load distinctive fonts -->
+    <!-- Stark Architectural Typography -->
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Structured Data (JSON-LD) for Google Rich Results -->
+    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -75,23 +75,30 @@
     </script>
   </head>
   <body>
-    <!--
-      Root element for React application
-      The 'antialiased' class enables font smoothing
-    -->
     <div id="root" class="antialiased"></div>
 
-    <!--
-      Inline script to prevent flash of wrong theme
-      This runs BEFORE React loads, setting the correct theme class immediately
-    -->
+    <!-- Zero-flash theme initialization synced with ThemeContext -->
     <script>
-      (function() {
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      (function () {
+        var savedTheme = localStorage.getItem('theme');
+        var prefersLight =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var resolved =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : prefersLight
+              ? 'light'
+              : 'dark';
 
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        if (resolved === 'dark') {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', resolved === 'dark' ? '#09090b' : '#ffffff');
         }
       })();
     </script>

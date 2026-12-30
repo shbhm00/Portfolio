@@ -1,204 +1,21 @@
 /**
- * Home Page Component
+ * Home Page — Stark Architectural Craft (Single Reading Rail)
  *
- * WHY this structure:
- * - Hero section for immediate impact
- * - Featured projects to showcase best work
- * - Clear CTA to guide user actions
- * - Optimized for quick loading with lazy-loaded sections
+ * Radical restraint, crisp monochrome contrast, surgical International Orange accent,
+ * and instant keyboard-first navigation via ⌘K.
  */
 
+import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Section } from '@/components/layout';
-import { Button, ArrowRightIcon, SparklesIcon } from '@/components/ui';
+import { Section, openCommandPalette } from '@/components/layout';
+import { ArrowUpRightIcon, CheckIcon, EmailIcon } from '@/components/ui';
 import { ProjectCard } from '@/pages/Projects/components/ProjectCard';
-import { SITE_CONFIG, ANIMATION_VARIANTS, getStaggerDelay } from '@/constants';
-import { getFeaturedProjects } from '@/services';
+import { SITE_CONFIG, PORTFOLIO_METRICS, getBlogPostPath } from '@/constants';
+import { getFeaturedProjects, getAllExperiences, getAllBlogPosts } from '@/services';
 import { useSEO } from '@/hooks';
+import { formatDate, formatDateRange } from '@/utils';
 
-/**
- * Hero Section
- */
-function HeroSection() {
-  return (
-    <section className="relative min-h-[90vh] flex items-center overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 bg-grid-pattern dark:bg-grid-pattern-dark bg-grid opacity-50" />
-
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-stone-50/50 to-stone-50 dark:via-stone-900/50 dark:to-stone-900" />
-
-      {/* Floating Decorative Elements */}
-      <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl animate-float" />
-      <div
-        className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl animate-float"
-        style={{ animationDelay: '-3s' }}
-      />
-
-      <div className="container-custom relative z-10">
-        <div className="max-w-4xl">
-          {/* Greeting Tag */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium mb-6"
-          >
-            <SparklesIcon className="w-4 h-4" />
-            <span>Available for new opportunities</span>
-          </motion.div>
-
-          {/* Main Heading */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display text-stone-900 dark:text-stone-50 mb-6"
-          >
-            Hi, I'm <span className="text-gradient">{SITE_CONFIG.author}</span>
-            <br />
-            <span className="text-stone-600 dark:text-stone-400">{SITE_CONFIG.title}</span>
-          </motion.h1>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg md:text-xl text-stone-600 dark:text-stone-400 mb-8 max-w-2xl"
-          >
-            5+ years of experience building scalable mobile applications using React Native and
-            React. Delivered consumer-facing products with 1M+ downloads. Expert in performance
-            optimization, video streaming, and cross-platform architecture.
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap gap-4"
-          >
-            <Link to="/projects">
-              <Button
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRightIcon className="w-5 h-5" />}
-              >
-                View My Work
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button variant="outline" size="lg">
-                Get in Touch
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-      </div>
-
-      {/* Scroll Indicator - Hidden on mobile, shown on tablet+ */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        className="absolute bottom-4 md:bottom-8 left-1/2 -translate-x-1/2 hidden sm:block"
-      >
-        <div className="flex flex-col items-center gap-2 text-stone-400">
-          <span className="text-xs uppercase tracking-wider">Scroll</span>
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-5 h-8 border-2 border-stone-400 rounded-full flex justify-center pt-2"
-          >
-            <div className="w-1 h-2 bg-stone-400 rounded-full" />
-          </motion.div>
-        </div>
-      </motion.div>
-    </section>
-  );
-}
-
-/**
- * Featured Projects Section
- */
-function FeaturedProjectsSection() {
-  const featuredProjects = getFeaturedProjects();
-
-  return (
-    <Section title="Featured Projects" subtitle="A selection of my recent work and side projects">
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-100px' }}
-        variants={ANIMATION_VARIANTS.staggerContainer}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
-      >
-        {featuredProjects.map((project, index) => (
-          <motion.div
-            key={project.id}
-            variants={ANIMATION_VARIANTS.fadeUp}
-            transition={{ delay: getStaggerDelay(index) }}
-          >
-            <ProjectCard project={project} />
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* View All Link */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.4 }}
-        className="mt-12 text-center"
-      >
-        <Link
-          to="/projects"
-          className="inline-flex items-center gap-2 text-primary-600 dark:text-primary-400 font-medium hover:gap-3 transition-all"
-        >
-          View all projects
-          <ArrowRightIcon className="w-4 h-4" />
-        </Link>
-      </motion.div>
-    </Section>
-  );
-}
-
-/**
- * CTA Section
- */
-function CTASection() {
-  return (
-    <Section alternate>
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={ANIMATION_VARIANTS.fadeUp}
-        className="text-center"
-      >
-        <h2 className="text-3xl md:text-4xl font-display text-stone-900 dark:text-stone-50 mb-4">
-          Let's Work Together
-        </h2>
-        <p className="text-lg text-stone-600 dark:text-stone-400 mb-8 max-w-2xl mx-auto">
-          I'm always interested in hearing about new projects and opportunities. Whether you have a
-          question or just want to say hi, feel free to reach out!
-        </p>
-        <Link to="/contact">
-          <Button variant="primary" size="lg" rightIcon={<ArrowRightIcon className="w-5 h-5" />}>
-            Start a Conversation
-          </Button>
-        </Link>
-      </motion.div>
-    </Section>
-  );
-}
-
-/**
- * Home Page
- */
 export function Home() {
   useSEO({
     title: 'Home',
@@ -207,11 +24,221 @@ export function Home() {
     path: '/',
   });
 
+  const [copied, setCopied] = useState(false);
+
+  const featuredProjects = getFeaturedProjects();
+  const experiences = getAllExperiences();
+  const recentPosts = getAllBlogPosts().slice(0, 4);
+
+  const handleCopyEmail = useCallback(() => {
+    void navigator.clipboard?.writeText(SITE_CONFIG.email).catch(() => undefined);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, []);
+
   return (
     <>
-      <HeroSection />
-      <FeaturedProjectsSection />
-      <CTASection />
+      {/* Opening Manifesto */}
+      <section className="pt-12 pb-10 md:pt-16 md:pb-12">
+        <div className="container-custom">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="space-y-6"
+          >
+            {/* Availability Meta */}
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-ink-muted">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-signal opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-signal" />
+              </span>
+              <span>Available for senior roles</span>
+              <span className="text-line-strong">·</span>
+              <span>{SITE_CONFIG.location}</span>
+            </div>
+
+            {/* Principal Headline */}
+            <h1 className="text-2xl sm:text-3xl md:text-[2.15rem] font-semibold text-ink tracking-tight leading-[1.22] text-balance">
+              Senior Software Engineer building fast mobile apps &amp; video streaming platforms.
+            </h1>
+
+            {/* Concise Narrative */}
+            <p className="text-base text-ink-muted leading-relaxed max-w-2xl">
+              I&apos;m <span className="text-ink font-medium">{SITE_CONFIG.author}</span>—5+ years
+              architecting React Native, React, and TypeScript products for scale. From
+              DRM-protected OTT streaming serving{' '}
+              <span className="text-ink font-medium">35K+ concurrent viewers</span> to GraphQL
+              commerce apps with <span className="text-ink font-medium">1M+ downloads</span>.
+            </p>
+
+            {/* Tactile Monochrome Action Strip */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-ink text-canvas text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                <span>View Projects</span>
+                <ArrowUpRightIcon className="w-3.5 h-3.5" />
+              </Link>
+
+              <button
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface border border-line hover:border-line-strong text-sm text-ink transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon className="w-3.5 h-3.5 text-signal" />
+                    <span>Copied email</span>
+                  </>
+                ) : (
+                  <>
+                    <EmailIcon className="w-3.5 h-3.5 text-ink-muted" />
+                    <span>Copy email</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={openCommandPalette}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+              >
+                <span>Press</span>
+                <span className="kbd-chip">⌘K</span>
+                <span className="hidden sm:inline">to navigate</span>
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Architectural Tabular Metrics Strip */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.12 }}
+            className="mt-10 grid grid-cols-2 sm:grid-cols-4 border-y border-line divide-y sm:divide-y-0 sm:divide-x divide-line"
+          >
+            {PORTFOLIO_METRICS.map((metric) => (
+              <div key={metric.label} className="py-4 sm:px-4 first:sm:pl-0 last:sm:pr-0">
+                <p className="text-lg sm:text-xl font-semibold font-mono text-ink tracking-tight">
+                  {metric.value}
+                </p>
+                <p className="text-xs text-ink-muted mt-0.5">{metric.label}</p>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Selected Work — Architectural Project Rows */}
+      <Section
+        title="Selected Work"
+        action={
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-1 text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+          >
+            All projects
+            <ArrowUpRightIcon className="w-3.5 h-3.5" />
+          </Link>
+        }
+      >
+        <div className="divide-y divide-line border-t border-b border-line">
+          {featuredProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      </Section>
+
+      {/* Experience Ledger */}
+      <Section
+        alternate
+        title="Experience"
+        action={
+          <Link
+            to="/about"
+            className="inline-flex items-center gap-1 text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+          >
+            Full profile
+            <ArrowUpRightIcon className="w-3.5 h-3.5" />
+          </Link>
+        }
+      >
+        <div className="divide-y divide-line border-t border-b border-line">
+          {experiences.map((exp) => (
+            <Link
+              key={exp.id}
+              to="/about"
+              className="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 py-3.5 hover:bg-surface/60 -mx-3 px-3 rounded-lg transition-colors"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span className="text-sm font-medium text-ink group-hover:text-signal transition-colors">
+                  {exp.company}
+                </span>
+                <span className="text-sm text-ink-muted">{exp.position}</span>
+              </div>
+              <span className="text-xs font-mono text-ink-muted shrink-0">
+                {formatDateRange(exp.startDate, exp.endDate)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* Writing Index */}
+      {recentPosts.length > 0 && (
+        <Section
+          alternate
+          title="Writing"
+          action={
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-1 text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+            >
+              All articles
+              <ArrowUpRightIcon className="w-3.5 h-3.5" />
+            </Link>
+          }
+        >
+          <div className="divide-y divide-line border-t border-b border-line">
+            {recentPosts.map((post) => (
+              <Link
+                key={post.id}
+                to={getBlogPostPath(post.slug)}
+                className="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 py-3.5 hover:bg-surface/60 -mx-3 px-3 rounded-lg transition-colors"
+              >
+                <span className="text-sm font-medium text-ink group-hover:text-signal transition-colors">
+                  {post.title}
+                </span>
+                <span className="text-xs font-mono text-ink-muted shrink-0">
+                  {formatDate(post.publishedAt, { month: 'short', year: 'numeric' })} ·{' '}
+                  {post.readingTime}m
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* Quiet Closing Prompt */}
+      <Section alternate>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-ink mb-1">Get in touch</h2>
+            <p className="text-sm text-ink-muted">
+              Open to senior React Native / React roles, architecture consulting, or saying hello.
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-ink text-canvas text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <span>Message me</span>
+              <ArrowUpRightIcon className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </Section>
     </>
   );
 }

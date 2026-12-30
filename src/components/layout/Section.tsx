@@ -1,65 +1,67 @@
 /**
- * Section Component
- *
- * WHY this design:
- * - Consistent section styling with proper padding
- * - Support for section headings with animations
- * - Reusable across different pages
+ * Section Component — Focused Architectural Rail Band
  */
 
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { cn } from '@/utils';
-import { ANIMATION_VARIANTS } from '@/constants';
 
 interface SectionProps extends HTMLAttributes<HTMLElement> {
-  /** Section heading */
+  eyebrow?: string;
   title?: string;
-  /** Section subtitle/description */
   subtitle?: string;
-  /** Remove top/bottom padding */
+  action?: ReactNode;
+  align?: 'left' | 'center';
   noPadding?: boolean;
-  /** Use alternative background */
   alternate?: boolean;
-  /** Children elements */
+  wide?: boolean;
   children: ReactNode;
 }
 
 export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
-  { title, subtitle, noPadding = false, alternate = false, className, children, ...props },
+  {
+    eyebrow,
+    title,
+    subtitle,
+    action,
+    align = 'left',
+    noPadding = false,
+    alternate = false,
+    wide = false,
+    className,
+    children,
+    ...props
+  },
   ref
 ) {
+  const hasHeader = Boolean(eyebrow ?? title ?? subtitle ?? action);
+
   return (
     <section
       ref={ref}
-      className={cn(
-        !noPadding && 'py-16 md:py-24',
-        alternate && 'bg-stone-100 dark:bg-stone-800/50',
-        className ?? undefined
-      )}
+      className={cn(!noPadding && 'py-10 md:py-14', alternate && 'border-t border-line', className)}
       {...props}
     >
-      <div className="container-custom">
-        {/* Section Header */}
-        {(title ?? subtitle) && (
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={ANIMATION_VARIANTS.fadeUp}
-            className="text-center mb-12 md:mb-16"
+      <div className={wide ? 'container-wide' : 'container-custom'}>
+        {hasHeader && (
+          <div
+            className={cn(
+              'mb-6',
+              align === 'center' ? 'text-center' : 'flex items-baseline justify-between gap-4'
+            )}
           >
-            {title && (
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-display text-stone-900 dark:text-stone-50 mb-4">
-                {title}
-              </h2>
-            )}
-            {subtitle && (
-              <p className="text-lg text-stone-600 dark:text-stone-400 max-w-2xl mx-auto">
-                {subtitle}
-              </p>
-            )}
-          </motion.div>
+            <div>
+              {eyebrow && (
+                <p className="text-xs font-mono uppercase tracking-wider text-ink-muted mb-1">
+                  {eyebrow}
+                </p>
+              )}
+              {title && (
+                <h2 className="text-base font-semibold text-ink tracking-tight">{title}</h2>
+              )}
+              {subtitle && <p className="text-sm text-ink-muted mt-1">{subtitle}</p>}
+            </div>
+            {action && align === 'left' && <div className="shrink-0">{action}</div>}
+          </div>
         )}
 
         {children}

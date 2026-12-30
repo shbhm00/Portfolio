@@ -1,86 +1,69 @@
 /**
- * Global Styles
+ * Global Styles — Stark Architectural Craft
  *
- * WHY this structure:
- * - Tailwind directives first for proper cascading
- * - CSS variables for theme colors (accessible in JS and CSS)
- * - Custom utility classes for common patterns
- * - Base styles for consistent typography
+ * Pure monochrome contrast (19.9:1 light / 18.9:1 dark) with surgical
+ * International Orange accent and centered architectural reading rail.
  */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================================
-   CSS Custom Properties (Theme Variables)
-   ============================================================================
-   Using CSS variables allows dynamic theme switching without re-rendering React.
-   These variables are toggled by adding/removing 'dark' class on <html> element.
-*/
 @layer base {
   :root {
-    /* Light theme colors */
-    --color-background: 250 250 249; /* stone-50 */
-    --color-foreground: 28 25 23; /* stone-900 */
-    --color-primary: 20 184 166; /* teal-500 */
-    --color-primary-foreground: 255 255 255;
-    --color-secondary: 231 229 228; /* stone-200 */
-    --color-secondary-foreground: 28 25 23;
-    --color-accent: 249 115 22; /* orange-500 */
-    --color-accent-foreground: 255 255 255;
-    --color-muted: 168 162 158; /* stone-400 */
-    --color-border: 214 211 209; /* stone-300 */
-    --color-card: 255 255 255;
-    --color-card-foreground: 28 25 23;
+    /* Light — Pure Gallery White & Stark Ink */
+    --color-canvas: 255 255 255; /* #ffffff */
+    --color-surface: 250 250 250; /* #fafafa */
+    --color-surface-elevated: 244 244 245; /* #f4f4f5 */
+    --color-surface-subtle: 250 250 250; /* #fafafa */
 
-    /* Focus ring color */
-    --color-ring: 20 184 166;
+    --color-ink: 9 9 11; /* #09090b — 19.9:1 on canvas */
+    --color-ink-secondary: 39 39 42; /* #27272a — 14.8:1 */
+    --color-ink-muted: 82 82 91; /* #52525b — 7.7:1 */
 
-    /* Transition duration for theme switch */
-    --transition-theme: 200ms;
+    --color-border: 228 228 231; /* #e4e4e7 */
+    --color-border-strong: 212 212 216; /* #d4d4d8 */
+
+    --color-signal: 217 56 0; /* #d93800 — 5.05:1 on white */
+    --color-signal-soft: 255 244 237; /* #fff4ed */
   }
 
   .dark {
-    /* Dark theme colors */
-    --color-background: 28 25 23; /* stone-900 */
-    --color-foreground: 250 250 249; /* stone-50 */
-    --color-primary: 45 212 191; /* teal-400 */
-    --color-primary-foreground: 28 25 23;
-    --color-secondary: 68 64 60; /* stone-700 */
-    --color-secondary-foreground: 250 250 249;
-    --color-accent: 251 146 60; /* orange-400 */
-    --color-accent-foreground: 28 25 23;
-    --color-muted: 120 113 108; /* stone-500 */
-    --color-border: 68 64 60; /* stone-700 */
-    --color-card: 41 37 36; /* stone-800 */
-    --color-card-foreground: 250 250 249;
+    /* Dark — Deep Obsidian Black & Crisp Ivory */
+    --color-canvas: 9 9 11; /* #09090b */
+    --color-surface: 20 20 23; /* #141417 */
+    --color-surface-elevated: 24 24 27; /* #18181b */
+    --color-surface-subtle: 15 15 18; /* #0f0f12 */
 
-    --color-ring: 45 212 191;
+    --color-ink: 250 250 250; /* #fafafa — 18.9:1 on canvas */
+    --color-ink-secondary: 212 212 216; /* #d4d4d8 — 13.4:1 */
+    --color-ink-muted: 161 161 170; /* #a1a1aa — 7.7:1 */
+
+    --color-border: 39 39 42; /* #27272a */
+    --color-border-strong: 63 63 70; /* #3f3f46 */
+
+    --color-signal: 255 92 26; /* #ff5c1a — 6.57:1 on obsidian */
+    --color-signal-soft: 42 18 10;
   }
 
-  /* Apply smooth theme transition to background and text colors */
-  * {
-    @apply transition-colors duration-200;
-  }
-
-  /* Base HTML/Body styles */
   html {
     @apply scroll-smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-stone-50 text-stone-900 dark:bg-stone-900 dark:text-stone-50;
-    @apply font-sans antialiased;
-    @apply min-h-screen;
-    /* Custom scrollbar for WebKit browsers */
+    @apply bg-canvas text-ink font-sans antialiased min-h-screen;
+    @apply selection:bg-signal/20 selection:text-ink;
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--color-muted)) transparent;
+    scrollbar-color: rgb(var(--color-border-strong)) transparent;
   }
 
-  /* Custom scrollbar styles for WebKit */
   ::-webkit-scrollbar {
-    @apply w-2 h-2;
+    @apply w-1.5 h-1.5;
   }
 
   ::-webkit-scrollbar-track {
@@ -88,119 +71,62 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-stone-400 dark:bg-stone-600 rounded-full;
+    @apply bg-zinc-300 dark:bg-zinc-700 rounded-full;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-stone-500 dark:bg-stone-500;
-  }
-
-  /* Typography base styles */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    @apply font-display font-normal tracking-tight;
+    @apply font-display font-semibold tracking-tight;
   }
 
-  /* Focus styles for accessibility */
   :focus-visible {
-    @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-stone-50 dark:ring-offset-stone-900;
+    @apply outline-none ring-2 ring-signal ring-offset-2 ring-offset-canvas;
   }
 
-  /* Skip to main content link (accessibility) */
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4;
-    @apply bg-primary-500 text-white px-4 py-2 rounded-lg z-50;
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4;
+    @apply bg-ink text-canvas px-4 py-2 rounded-lg text-sm font-medium shadow-soft-lg z-50;
   }
 }
 
-/* ============================================================================
-   Component Layer
-   ============================================================================
-   Reusable component patterns built with Tailwind utilities.
-   Prefer Tailwind classes in JSX, use these for complex/repeated patterns.
-*/
 @layer components {
-  /* Gradient text effect */
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent;
-  }
-
-  /* Glass morphism card effect */
-  .glass {
-    @apply bg-white/80 dark:bg-stone-900/80 backdrop-blur-lg;
-    @apply border border-stone-200/50 dark:border-stone-700/50;
-  }
-
-  /* Animated underline for links */
-  .link-underline {
-    @apply relative;
-  }
-
-  .link-underline::after {
-    @apply content-[''] absolute left-0 bottom-0 w-0 h-0.5;
-    @apply bg-primary-500 transition-all duration-300;
-  }
-
-  .link-underline:hover::after {
-    @apply w-full;
-  }
-
-  /* Section container with consistent padding */
-  .section {
-    @apply py-16 md:py-24 lg:py-32;
-  }
-
-  /* Container with max-width and padding */
+  /* Focused architectural reading rail — replaces bloated 1280px grids */
   .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply max-w-3xl mx-auto px-5 sm:px-6;
+  }
+
+  /* Wide rail only for blog post with TOC sidebar */
+  .container-wide {
+    @apply max-w-5xl mx-auto px-5 sm:px-6;
+  }
+
+  /* Architectural hairline card */
+  .surface-card {
+    @apply bg-surface border border-line rounded-xl;
+  }
+
+  /* Tactile keyboard keycap */
+  .kbd-chip {
+    @apply inline-flex items-center justify-center px-1.5 py-0.5 rounded-md;
+    @apply bg-surface-elevated border border-line-strong text-ink-muted;
+    @apply font-mono text-[11px] leading-none;
   }
 
   /* Prose styles for blog content */
   .prose-custom {
-    @apply prose prose-stone dark:prose-invert max-w-none;
-    @apply prose-headings:font-display prose-headings:font-normal;
-    @apply prose-a:text-primary-600 dark:prose-a:text-primary-400;
-    @apply prose-a:no-underline hover:prose-a:underline;
-    @apply prose-code:bg-stone-100 dark:prose-code:bg-stone-800;
-    @apply prose-code:px-1 prose-code:py-0.5 prose-code:rounded;
-    @apply prose-pre:bg-stone-900 dark:prose-pre:bg-stone-950;
-  }
-
-  /* Form input base styles */
-  .input-base {
-    @apply w-full px-4 py-3 rounded-xl;
-    @apply bg-white dark:bg-stone-800;
-    @apply border border-stone-300 dark:border-stone-600;
-    @apply text-stone-900 dark:text-stone-100;
-    @apply placeholder:text-stone-400 dark:placeholder:text-stone-500;
-    @apply focus:ring-2 focus:ring-primary-500 focus:border-transparent;
-    @apply transition-all duration-200;
-  }
-
-  /* Badge/tag styles */
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-    @apply bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-300;
-  }
-
-  /* Card hover effect */
-  .card-hover {
-    @apply transition-all duration-300;
-    @apply hover:shadow-soft-lg hover:-translate-y-1;
+    @apply prose prose-zinc dark:prose-invert max-w-none;
+    @apply prose-headings:font-display prose-headings:font-semibold prose-headings:tracking-tight;
+    @apply prose-a:text-ink prose-a:underline prose-a:decoration-line-strong prose-a:underline-offset-4 hover:prose-a:decoration-signal;
+    @apply prose-code:bg-surface-elevated prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md;
+    @apply prose-pre:bg-[#0d0d10];
   }
 }
 
-/* ============================================================================
-   Utility Layer
-   ============================================================================
-   Custom utility classes for specific use cases
-*/
 @layer utilities {
-  /* Hide scrollbar but keep functionality */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -210,33 +136,7 @@
     display: none;
   }
 
-  /* Animated gradient background */
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradient 8s ease infinite;
-  }
-
-  @keyframes gradient {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  /* Text balance for headings */
   .text-balance {
     text-wrap: balance;
-  }
-
-  /* Aspect ratio utilities */
-  .aspect-portrait {
-    aspect-ratio: 3/4;
-  }
-
-  .aspect-landscape {
-    aspect-ratio: 4/3;
   }
 }

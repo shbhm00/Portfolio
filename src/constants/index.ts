@@ -171,18 +171,25 @@ export const THEME_STORAGE_KEY = 'theme';
 
 export const THEME_COLORS = {
   light: {
-    background: '#fafaf9',
-    foreground: '#1c1917',
-    primary: '#14b8a6',
-    accent: '#f97316',
+    background: '#ffffff',
+    foreground: '#09090b',
+    primary: '#d93800',
+    accent: '#09090b',
   },
   dark: {
-    background: '#1c1917',
-    foreground: '#fafaf9',
-    primary: '#2dd4bf',
-    accent: '#fb923c',
+    background: '#09090b',
+    foreground: '#fafafa',
+    primary: '#ff5c1a',
+    accent: '#fafafa',
   },
 } as const;
+
+export const PORTFOLIO_METRICS = [
+  { value: '5+ yrs', label: 'Mobile & Web Engineering' },
+  { value: '1M+', label: 'Consumer App Downloads' },
+  { value: '35K+', label: 'Peak Concurrent Viewers' },
+  { value: '< 2s', label: 'OTT Video Startup Time' },
+] as const;
 
 // ============================================================================
 // Routes

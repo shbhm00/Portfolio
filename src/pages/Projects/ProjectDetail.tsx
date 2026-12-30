@@ -1,34 +1,20 @@
 /**
- * Project Detail Page
- *
- * WHY this structure:
- * - Detailed view of individual projects
- * - Shows technologies, links, and full description
- * - Related projects for continued engagement
- * - SEO-friendly with proper heading hierarchy
+ * Project Detail Page — Focused Single-Rail Case Study
  */
 
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Section } from '@/components/layout';
-import {
-  Button,
-  Badge,
-  GitHubIcon,
-  ExternalLinkIcon,
-  ChevronLeftIcon,
-  CalendarIcon,
-} from '@/components/ui';
+import { Button, Badge, GitHubIcon, ExternalLinkIcon, ChevronLeftIcon } from '@/components/ui';
 import { ProjectCard } from './components/ProjectCard';
 import { getProjectBySlug, getRelatedProjects } from '@/services';
-import { ANIMATION_VARIANTS, getStaggerDelay } from '@/constants';
 import { useSEO } from '@/hooks';
 import { formatDateRange } from '@/utils';
 
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const project = slug ? getProjectBySlug(slug) : undefined;
-  const relatedProjects = slug ? getRelatedProjects(slug, 3) : [];
+  const relatedProjects = slug ? getRelatedProjects(slug, 2) : [];
 
   useSEO({
     title: project?.title,
@@ -37,195 +23,149 @@ export function ProjectDetail() {
     image: project?.imageUrl,
   });
 
-  // Redirect to 404 if project not found
   if (!project) {
     return <Navigate to="/404" replace />;
   }
 
   return (
     <>
-      {/* Back Link */}
-      <Section noPadding className="pt-8 pb-4">
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+      <section className="pt-10 pb-8 md:pt-14">
+        <div className="container-custom">
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-ink transition-colors mb-8"
           >
-            <ChevronLeftIcon className="w-4 h-4" />
-            Back to Projects
+            <ChevronLeftIcon className="w-3.5 h-3.5" />
+            Projects
           </Link>
-        </motion.div>
-      </Section>
 
-      {/* Hero Section */}
-      <Section noPadding className="py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-          {/* Project Image */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="relative aspect-video rounded-2xl overflow-hidden shadow-soft-lg"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="space-y-5"
           >
-            <img
-              src={project.imageUrl}
-              alt={`${project.title} screenshot`}
-              className="w-full h-full object-cover"
-            />
-          </motion.div>
-
-          {/* Project Info */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={ANIMATION_VARIANTS.staggerContainer}
-          >
-            {/* Status */}
-            <motion.div variants={ANIMATION_VARIANTS.fadeUp}>
-              <Badge
-                variant={project.status === 'completed' ? 'success' : 'warning'}
-                className="mb-4"
-              >
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-ink-muted">
+              <Badge variant={project.status === 'completed' ? 'secondary' : 'info'} size="sm">
                 {project.status === 'completed' ? 'Completed' : 'In Progress'}
               </Badge>
-            </motion.div>
-
-            {/* Title */}
-            <motion.h1
-              variants={ANIMATION_VARIANTS.fadeUp}
-              className="text-3xl md:text-4xl lg:text-5xl font-display text-stone-900 dark:text-stone-50 mb-4"
-            >
-              {project.title}
-            </motion.h1>
-
-            {/* Date */}
-            <motion.div
-              variants={ANIMATION_VARIANTS.fadeUp}
-              className="flex items-center gap-2 text-stone-600 dark:text-stone-400 mb-4"
-            >
-              <CalendarIcon className="w-4 h-4" />
               <span>{formatDateRange(project.startDate, project.endDate)}</span>
-            </motion.div>
+            </div>
 
-            {/* Description */}
-            <motion.p
-              variants={ANIMATION_VARIANTS.fadeUp}
-              className="text-lg text-stone-600 dark:text-stone-400 mb-6"
-            >
-              {project.description}
-            </motion.p>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-ink tracking-tight">
+              {project.title}
+            </h1>
 
-            {/* Technologies */}
-            <motion.div variants={ANIMATION_VARIANTS.fadeUp} className="mb-8">
-              <h3 className="text-sm font-medium text-stone-500 dark:text-stone-500 uppercase tracking-wider mb-3">
-                Technologies Used
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <Badge key={tech.name} variant="primary">
-                    {tech.name}
-                  </Badge>
-                ))}
+            <p className="text-base text-ink-muted leading-relaxed">{project.description}</p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {project.technologies.map((tech) => (
+                <Badge key={tech.name} variant="secondary" size="sm">
+                  {tech.name}
+                </Badge>
+              ))}
+            </div>
+
+            {(project.liveUrl ?? project.githubUrl) && (
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                {project.liveUrl && (
+                  <Button
+                    as="a"
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    size="sm"
+                    rightIcon={<ExternalLinkIcon className="w-3.5 h-3.5" />}
+                  >
+                    Live Site
+                  </Button>
+                )}
+                {project.githubUrl && (
+                  <Button
+                    as="a"
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={<GitHubIcon className="w-3.5 h-3.5" />}
+                  >
+                    Source Code
+                  </Button>
+                )}
               </div>
-            </motion.div>
+            )}
 
-            {/* Links */}
-            <motion.div variants={ANIMATION_VARIANTS.fadeUp} className="flex flex-wrap gap-3">
-              {project.liveUrl && (
-                <Button
-                  as="a"
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="primary"
-                  rightIcon={<ExternalLinkIcon className="w-4 h-4" />}
-                >
-                  View Live Site
-                </Button>
-              )}
-              {project.githubUrl && (
-                <Button
-                  as="a"
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  leftIcon={<GitHubIcon className="w-4 h-4" />}
-                >
-                  View Source
-                </Button>
-              )}
-            </motion.div>
-          </motion.div>
-        </div>
-      </Section>
-
-      {/* Long Description */}
-      {project.longDescription && (
-        <Section alternate>
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto"
-          >
-            <h2 className="text-2xl font-display text-stone-900 dark:text-stone-50 mb-6">
-              About This Project
-            </h2>
-            <div className="prose prose-stone dark:prose-invert max-w-none">
-              {/* Simple markdown rendering - in production, use a proper markdown parser */}
-              {project.longDescription.split('\n').map((paragraph, idx) => {
-                if (paragraph.startsWith('## ')) {
-                  return (
-                    <h3
-                      key={idx}
-                      className="text-xl font-display mt-8 mb-4 text-stone-900 dark:text-stone-50"
-                    >
-                      {paragraph.replace('## ', '')}
-                    </h3>
-                  );
-                }
-                if (paragraph.startsWith('- ')) {
-                  return (
-                    <li key={idx} className="text-stone-600 dark:text-stone-400 ml-4">
-                      {paragraph.replace('- ', '')}
-                    </li>
-                  );
-                }
-                if (paragraph.trim()) {
-                  return (
-                    <p key={idx} className="text-stone-600 dark:text-stone-400 mb-4">
-                      {paragraph}
-                    </p>
-                  );
-                }
-                return null;
-              })}
+            {/* Cover Image */}
+            <div className="pt-4">
+              <div className="relative aspect-video rounded-xl overflow-hidden border border-line bg-surface-elevated">
+                <img
+                  src={project.imageUrl}
+                  alt={`${project.title} screenshot`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Case Study Content */}
+      {project.longDescription && (
+        <Section alternate title="Overview">
+          <div className="space-y-3">
+            {project.longDescription.split('\n').map((paragraph, idx) => {
+              if (paragraph.startsWith('## ')) {
+                return (
+                  <h3 key={idx} className="text-base font-semibold pt-4 text-ink">
+                    {paragraph.replace('## ', '')}
+                  </h3>
+                );
+              }
+              if (paragraph.startsWith('- ')) {
+                const text = paragraph.replace('- ', '');
+                const boldMatch = text.match(/^\*\*(.+?)\*\*:\s*(.+)$/);
+                return (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 text-sm text-ink-muted leading-relaxed list-none"
+                  >
+                    <span className="mt-2 w-1 h-1 rounded-full bg-signal shrink-0" />
+                    <span>
+                      {boldMatch ? (
+                        <>
+                          <strong className="font-medium text-ink">{boldMatch[1]}:</strong>{' '}
+                          {boldMatch[2]}
+                        </>
+                      ) : (
+                        text
+                      )}
+                    </span>
+                  </li>
+                );
+              }
+              if (paragraph.trim()) {
+                return (
+                  <p key={idx} className="text-sm text-ink-secondary leading-relaxed">
+                    {paragraph}
+                  </p>
+                );
+              }
+              return null;
+            })}
+          </div>
         </Section>
       )}
 
       {/* Related Projects */}
       {relatedProjects.length > 0 && (
-        <Section title="Related Projects" subtitle="More projects you might be interested in">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={ANIMATION_VARIANTS.staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
-          >
-            {relatedProjects.map((relatedProject, index) => (
-              <motion.div
-                key={relatedProject.id}
-                variants={ANIMATION_VARIANTS.fadeUp}
-                transition={{ delay: getStaggerDelay(index) }}
-              >
-                <ProjectCard project={relatedProject} />
-              </motion.div>
+        <Section alternate title="More Work">
+          <div className="divide-y divide-line border-t border-b border-line">
+            {relatedProjects.map((relatedProject) => (
+              <ProjectCard key={relatedProject.id} project={relatedProject} />
             ))}
-          </motion.div>
+          </div>
         </Section>
       )}
     </>

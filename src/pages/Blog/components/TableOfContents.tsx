@@ -1,14 +1,5 @@
 /**
- * TableOfContents Component
- *
- * A sticky sidebar/collapsible TOC that highlights the current section
- * as the user scrolls through the article.
- *
- * WHY this design:
- * - Improves navigation for long posts
- * - Shows article structure at a glance
- * - Active section tracking for context
- * - Responsive: sidebar on desktop, collapsible on mobile
+ * TableOfContents & MobileTableOfContents Components
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -19,13 +10,9 @@ interface TableOfContentsProps {
   headings: TocHeading[];
 }
 
-/**
- * Desktop sticky TOC (sidebar)
- */
 export function TableOfContents({ headings }: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string>('');
 
-  // Track which heading is currently visible
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -62,20 +49,20 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <nav className="hidden xl:block" aria-label="Table of contents">
       <div className="sticky top-28">
-        <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4">
+        <p className="text-xs font-mono font-semibold uppercase tracking-wider text-ink-muted mb-4">
           On this page
         </p>
-        <ul className="space-y-1 max-h-[calc(100vh-12rem)] overflow-y-auto scrollbar-hide">
+        <ul className="space-y-1 max-h-[calc(100vh-12rem)] overflow-y-auto scrollbar-hide border-l border-line">
           {headings.map((heading) => (
             <li key={heading.id}>
               <button
                 onClick={() => handleClick(heading.id)}
-                className={`block w-full text-left text-sm py-1.5 transition-all duration-200 border-l-2 ${
+                className={`block w-full text-left text-sm py-1.5 transition-colors border-l-2 -ml-px ${
                   heading.level === 1 ? 'pl-3' : heading.level === 2 ? 'pl-5' : 'pl-7'
                 } ${
                   activeId === heading.id
-                    ? 'border-primary-500 text-primary-600 dark:text-primary-400 font-medium'
-                    : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-300 hover:border-stone-300 dark:hover:border-stone-600'
+                    ? 'border-signal text-ink font-medium'
+                    : 'border-transparent text-ink-muted hover:text-ink hover:border-line-strong'
                 }`}
               >
                 {heading.text}
@@ -88,15 +75,11 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   );
 }
 
-/**
- * Mobile TOC (collapsible)
- */
 export function MobileTableOfContents({ headings }: TableOfContentsProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleClick = useCallback((id: string) => {
     setIsOpen(false);
-    // Small delay for the collapse animation
     setTimeout(() => {
       const element = document.getElementById(id);
       if (element) {
@@ -112,10 +95,10 @@ export function MobileTableOfContents({ headings }: TableOfContentsProps) {
     <div className="xl:hidden mb-8">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 w-full px-4 py-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+        className="flex items-center gap-2 w-full px-4 py-3 rounded-xl bg-surface border border-line text-ink hover:border-line-strong transition-colors"
       >
         <svg
-          className="w-5 h-5 text-primary-500"
+          className="w-4 h-4 text-signal"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={1.5}
@@ -129,7 +112,7 @@ export function MobileTableOfContents({ headings }: TableOfContentsProps) {
         </svg>
         <span className="font-medium text-sm">Table of Contents</span>
         <svg
-          className={`w-4 h-4 ml-auto transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 ml-auto text-ink-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={2}
@@ -148,12 +131,12 @@ export function MobileTableOfContents({ headings }: TableOfContentsProps) {
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <ul className="mt-2 space-y-0.5 bg-stone-50 dark:bg-stone-800/50 rounded-xl p-3">
+            <ul className="mt-2 space-y-0.5 bg-surface border border-line rounded-xl p-3">
               {headings.map((heading) => (
                 <li key={heading.id}>
                   <button
                     onClick={() => handleClick(heading.id)}
-                    className={`block w-full text-left text-sm py-1.5 px-3 rounded-lg text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-stone-100 dark:hover:bg-stone-700/50 transition-colors ${
+                    className={`block w-full text-left text-sm py-1.5 px-3 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors ${
                       heading.level === 1 ? '' : heading.level === 2 ? 'pl-6' : 'pl-9'
                     }`}
                   >

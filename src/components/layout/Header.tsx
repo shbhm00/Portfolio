@@ -1,16 +1,5 @@
 /**
- * Header Component
- *
- * WHY this design:
- * - Responsive navigation with mobile hamburger menu
- * - Theme toggle integrated
- * - Sticky header with background blur on scroll
- * - Accessible keyboard navigation
- *
- * LEARNING NOTE: The header demonstrates:
- * - Conditional rendering based on scroll position
- * - Mobile-first responsive design
- * - Focus management for accessibility
+ * Header Component — Whisper-Quiet Architectural Rail Navigation + ⌘K Trigger
  */
 
 import { useState, useCallback, useEffect } from 'react';
@@ -21,34 +10,25 @@ import { useIsScrolled, useIsMobile } from '@/hooks';
 import { NAV_LINKS, SITE_CONFIG } from '@/constants';
 import { cn } from '@/utils';
 import { MenuIcon, CloseIcon, SunIcon, MoonIcon } from '@/components/ui';
+import { openCommandPalette } from './commandPaletteEvents';
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const isScrolled = useIsScrolled(20);
+  const isScrolled = useIsScrolled(12);
   const isMobile = useIsMobile();
   const location = useLocation();
 
-  /**
-   * Close mobile menu on route change
-   *
-   * LEARNING NOTE: This is a common pattern - when navigation happens,
-   * we want to close the mobile menu automatically.
-   */
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  /**
-   * Prevent body scroll when mobile menu is open
-   */
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
     }
-
     return () => {
       document.body.style.overflow = '';
     };
@@ -58,124 +38,109 @@ export function Header() {
     setIsMobileMenuOpen((prev) => !prev);
   }, []);
 
-  /**
-   * Get active link styles
-   */
-  const getLinkClassName = useCallback(
-    ({ isActive }: { isActive: boolean }) =>
-      cn(
-        'relative px-1 py-2 text-sm font-medium transition-colors',
-        'hover:text-primary-500 dark:hover:text-primary-400',
-        isActive ? 'text-primary-600 dark:text-primary-400' : 'text-stone-700 dark:text-stone-300'
-      ),
-    []
-  );
-
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-50',
-        'transition-all duration-300',
+        'fixed top-0 left-0 right-0 z-40 transition-colors duration-200',
         isScrolled
-          ? 'bg-white/80 dark:bg-stone-900/80 backdrop-blur-lg shadow-soft'
-          : 'bg-transparent'
+          ? 'bg-canvas/85 backdrop-blur-md border-b border-line'
+          : 'bg-canvas/60 backdrop-blur-sm border-b border-transparent'
       )}
     >
       <nav className="container-custom" role="navigation" aria-label="Main navigation">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
+        <div className="flex items-center justify-between h-16">
+          {/* Minimal Identity — Surgical International Orange Dot + Name */}
           <Link
             to="/"
-            className="flex items-center gap-2 text-xl font-display text-stone-900 dark:text-stone-50 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
+            className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-ink hover:opacity-80 transition-opacity"
             aria-label={`${SITE_CONFIG.author} - Home`}
           >
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-bold text-sm">
-              P
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-signal" />
             </span>
-            <span className="hidden sm:block">{SITE_CONFIG.author}</span>
+            <span>{SITE_CONFIG.author}</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {/* Nav Links */}
-            <ul className="flex items-center gap-6">
-              {NAV_LINKS.map((link) => (
+          <div className="hidden md:flex items-center gap-5">
+            <ul className="flex items-center gap-5">
+              {NAV_LINKS.filter((l) => l.path !== '/').map((link) => (
                 <li key={link.path}>
-                  <NavLink to={link.path} className={getLinkClassName}>
-                    {({ isActive }) => (
-                      <>
-                        {link.label}
-                        {/* Active indicator */}
-                        {isActive && (
-                          <motion.span
-                            layoutId="activeNavIndicator"
-                            className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-500"
-                            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                          />
-                        )}
-                      </>
-                    )}
+                  <NavLink
+                    to={link.path}
+                    className={({ isActive }) =>
+                      cn(
+                        'text-sm transition-colors',
+                        isActive ? 'text-ink font-medium' : 'text-ink-muted hover:text-ink'
+                      )
+                    }
+                  >
+                    {link.label}
                   </NavLink>
                 </li>
               ))}
             </ul>
 
-            {/* Theme Toggle */}
+            <span className="h-4 w-px bg-line" aria-hidden="true" />
+
+            {/* Tactile ⌘K Command Palette Trigger */}
+            <button
+              onClick={openCommandPalette}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-line hover:border-line-strong text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+              aria-label="Open command palette"
+              title="Command Palette (⌘K)"
+            >
+              <span>⌘K</span>
+            </button>
+
+            {/* Minimal Theme Switcher */}
             <button
               onClick={toggleTheme}
-              className={cn(
-                'p-2 rounded-xl',
-                'hover:bg-stone-100 dark:hover:bg-stone-800',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-                'transition-colors'
-              )}
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={theme}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {theme === 'dark' ? (
-                    <SunIcon className="w-5 h-5 text-amber-400" />
-                  ) : (
-                    <MoonIcon className="w-5 h-5 text-stone-600" />
-                  )}
-                </motion.div>
-              </AnimatePresence>
+              {theme === 'dark' ? (
+                <SunIcon className="w-4 h-4" />
+              ) : (
+                <MoonIcon className="w-4 h-4" />
+              )}
             </button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-4 md:hidden">
-            {/* Theme Toggle (Mobile) */}
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={openCommandPalette}
+              className="px-2 py-1 rounded-lg bg-surface border border-line text-xs font-mono text-ink-muted hover:text-ink transition-colors"
+              aria-label="Open command palette"
+            >
+              ⌘K
+            </button>
+
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
               {theme === 'dark' ? (
-                <SunIcon className="w-5 h-5 text-amber-400" />
+                <SunIcon className="w-4 h-4" />
               ) : (
-                <MoonIcon className="w-5 h-5 text-stone-600" />
+                <MoonIcon className="w-4 h-4" />
               )}
             </button>
 
-            {/* Menu Toggle */}
             <button
               onClick={toggleMobileMenu}
-              className="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              className="p-2 rounded-lg text-ink hover:bg-surface-elevated transition-colors"
               aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-menu"
             >
               {isMobileMenuOpen ? (
-                <CloseIcon className="w-6 h-6" />
+                <CloseIcon className="w-5 h-5" />
               ) : (
-                <MenuIcon className="w-6 h-6" />
+                <MenuIcon className="w-5 h-5" />
               )}
             </button>
           </div>
@@ -190,32 +155,33 @@ export function Header() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-700"
+            transition={{ duration: 0.18 }}
+            className="md:hidden bg-canvas border-b border-line"
           >
-            <ul className="container-custom py-4 space-y-1">
-              {NAV_LINKS.map((link, index) => (
-                <motion.li
-                  key={link.path}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
+            <ul className="container-custom py-3 space-y-1">
+              {NAV_LINKS.map((link) => (
+                <li key={link.path}>
                   <NavLink
                     to={link.path}
+                    end={link.path === '/'}
                     className={({ isActive }) =>
                       cn(
-                        'block px-4 py-3 rounded-xl font-medium transition-colors',
+                        'flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors',
                         isActive
-                          ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
-                          : 'hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'
+                          ? 'bg-surface-elevated text-ink font-medium'
+                          : 'text-ink-muted hover:bg-surface hover:text-ink'
                       )
                     }
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    {link.label}
+                    {({ isActive }) => (
+                      <>
+                        <span>{link.label}</span>
+                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-signal" />}
+                      </>
+                    )}
                   </NavLink>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </motion.div>

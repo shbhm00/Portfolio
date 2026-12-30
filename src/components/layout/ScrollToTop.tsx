@@ -1,11 +1,5 @@
 /**
- * ScrollToTop Component
- *
- * WHY this design:
- * - Appears when user scrolls down
- * - Smooth scroll to top
- * - Accessible with keyboard support
- * - Smooth entrance/exit animation
+ * ScrollToTop Component — Minimal Monochrome Rail Action
  */
 
 import { useCallback } from 'react';
@@ -15,30 +9,25 @@ import { ChevronRightIcon } from '@/components/ui';
 
 export function ScrollToTop() {
   const { y } = useScrollPosition();
-
-  // Show button after scrolling 400px
-  const isVisible = y > 400;
+  const isVisible = y > 500;
 
   const scrollToTop = useCallback(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          transition={{ duration: 0.2 }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.15 }}
           onClick={scrollToTop}
-          className="fixed bottom-8 right-8 z-40 p-3 bg-primary-500 hover:bg-primary-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          className="fixed bottom-6 right-6 z-30 p-2.5 bg-surface border border-line-strong text-ink hover:border-ink rounded-lg shadow-soft transition-colors"
           aria-label="Scroll to top"
         >
-          <ChevronRightIcon className="w-5 h-5 -rotate-90" />
+          <ChevronRightIcon className="w-4 h-4 -rotate-90" />
         </motion.button>
       )}
     </AnimatePresence>

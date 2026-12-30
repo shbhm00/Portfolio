@@ -130,9 +130,9 @@ function ErrorFallback({ error, onReset, onReload }: ErrorFallbackProps) {
     >
       <div className="max-w-md text-center">
         {/* Error Icon */}
-        <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30">
+        <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-950/60 border border-red-200 dark:border-red-800/60">
           <svg
-            className="w-8 h-8 text-red-500"
+            className="w-8 h-8 text-red-700 dark:text-red-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -148,20 +148,18 @@ function ErrorFallback({ error, onReset, onReload }: ErrorFallbackProps) {
         </div>
 
         {/* Error Message */}
-        <h2 className="text-2xl font-display text-stone-900 dark:text-stone-50 mb-2">
-          Oops! Something went wrong
-        </h2>
-        <p className="text-stone-600 dark:text-stone-400 mb-6">
+        <h2 className="text-2xl font-display text-ink mb-2">Oops! Something went wrong</h2>
+        <p className="text-ink-muted mb-6">
           We're sorry, but something unexpected happened. Please try again.
         </p>
 
         {/* Error Details (development only) */}
         {import.meta.env.DEV && error && (
           <details className="mb-6 text-left">
-            <summary className="cursor-pointer text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-300">
+            <summary className="cursor-pointer text-sm text-ink-muted hover:text-ink">
               Error details
             </summary>
-            <pre className="mt-2 p-4 bg-stone-100 dark:bg-stone-800 rounded-lg text-xs text-red-600 dark:text-red-400 overflow-auto">
+            <pre className="mt-2 p-4 bg-surface-elevated border border-line rounded-xl text-xs text-red-700 dark:text-red-400 overflow-auto">
               {error.message}
               {'\n\n'}
               {error.stack}
@@ -197,14 +195,10 @@ export function RouteErrorBoundary() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900 p-8">
+    <div className="min-h-screen flex items-center justify-center bg-canvas p-8">
       <div className="max-w-md text-center">
-        <h1 className="text-4xl font-display text-stone-900 dark:text-stone-50 mb-4">
-          Something went wrong
-        </h1>
-        <p className="text-stone-600 dark:text-stone-400 mb-8">
-          An unexpected error occurred while loading this page.
-        </p>
+        <h1 className="text-4xl font-display text-ink mb-4">Something went wrong</h1>
+        <p className="text-ink-muted mb-8">An unexpected error occurred while loading this page.</p>
         <Button variant="primary" onClick={handleGoHome}>
           Go to Homepage
         </Button>

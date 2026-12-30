@@ -1,13 +1,9 @@
 /**
  * Theme Context
  *
- * WHY Context for theme:
- * - Avoids prop drilling theme state through the entire component tree
- * - Provides a clean API for any component to access/modify theme
- * - Centralizes theme logic (localStorage sync, system preference detection)
- *
- * LEARNING NOTE: Context is ideal for "global" state that many components need,
- * like theme, auth status, or locale. For more complex state, consider Zustand or Redux.
+ * Manages resolved light/dark theme with zero hydration flash (synced with index.html):
+ * - Explicit user selection persists in localStorage
+ * - Until explicitly set, tracks OS prefers-color-scheme seamlessly
  */
 
 import {
@@ -20,15 +16,11 @@ import {
   type ReactNode,
 } from 'react';
 import type { Theme } from '@/types';
-import { THEME_STORAGE_KEY } from '@/constants';
+import { THEME_STORAGE_KEY, THEME_COLORS } from '@/constants';
 import { isBrowser } from '@/utils';
 
-// ============================================================================
-// Types
-// ============================================================================
-
 interface ThemeContextValue {
-  /** Current theme ('light' or 'dark') */
+  /** Current resolved theme ('light' or 'dark') */
   theme: Theme;
   /** Toggle between light and dark themes */
   toggleTheme: () => void;
@@ -44,59 +36,27 @@ interface ThemeProviderProps {
   defaultTheme?: Theme;
 }
 
-// ============================================================================
-// Context Creation
-// ============================================================================
-
-/**
- * LEARNING NOTE: We create the context with a default value.
- * This value is only used when a component tries to use the context
- * without a Provider wrapping it (which is usually a bug).
- */
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-// ============================================================================
-// Provider Component
-// ============================================================================
+function getInitialTheme(defaultTheme: Theme): Theme {
+  if (!isBrowser()) return defaultTheme;
 
-/**
- * Theme Provider Component
- *
- * Wraps the application to provide theme state and controls.
- * Handles:
- * - Initial theme detection (localStorage → system preference → default)
- * - Theme persistence to localStorage
- * - Syncing theme class on document element
- */
-export function ThemeProvider({ children, defaultTheme = 'light' }: ThemeProviderProps) {
-  /**
-   * Initialize theme state
-   *
-   * LEARNING NOTE: We use a function initializer for useState to avoid
-   * running the detection logic on every render. This is called "lazy initialization".
-   */
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (!isBrowser()) return defaultTheme;
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  if (stored === 'light' || stored === 'dark') return stored;
 
-    // Priority: localStorage > system preference > default
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
+  if (window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+    return 'light';
+  }
+  return 'dark';
+}
 
-    // Check system preference
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return prefersDark ? 'dark' : 'light';
-  });
+export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProviderProps) {
+  const [theme, setThemeState] = useState<Theme>(() => getInitialTheme(defaultTheme));
 
-  /**
-   * Sync theme to DOM and localStorage
-   *
-   * LEARNING NOTE: useEffect with theme dependency ensures DOM stays in sync
-   * whenever theme changes, regardless of how it was changed.
-   */
+  // Sync resolved theme to DOM class and mobile browser theme-color
   useEffect(() => {
     if (!isBrowser()) return;
 
-    // Update document class for Tailwind dark mode
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -104,66 +64,49 @@ export function ThemeProvider({ children, defaultTheme = 'light' }: ThemeProvide
       root.classList.remove('dark');
     }
 
-    // Persist to localStorage
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-
-    // Update meta theme-color for mobile browsers
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#1c1917' : '#14b8a6');
+      metaThemeColor.setAttribute(
+        'content',
+        theme === 'dark' ? THEME_COLORS.dark.background : THEME_COLORS.light.background
+      );
     }
   }, [theme]);
 
-  /**
-   * Listen for system theme changes
-   *
-   * LEARNING NOTE: This allows the app to respond when user changes
-   * their OS theme preference, but only if they haven't explicitly set a theme.
-   */
+  // Listen for OS theme changes when user hasn't explicitly chosen a theme
   useEffect(() => {
-    if (!isBrowser()) return;
+    if (!isBrowser() || !window.matchMedia) return;
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const handleChange = (e: MediaQueryListEvent) => {
-      // Only auto-switch if user hasn't manually set a preference
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
       if (!stored) {
         setThemeState(e.matches ? 'dark' : 'light');
       }
     };
 
-    // Modern browsers
     mediaQuery.addEventListener('change', handleChange);
-
-    return () => {
-      mediaQuery.removeEventListener('change', handleChange);
-    };
+    return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  /**
-   * Toggle theme function
-   *
-   * LEARNING NOTE: useCallback memoizes the function so it doesn't change
-   * on every render. This prevents unnecessary re-renders in consuming components.
-   */
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setThemeState((prev) => {
+      const next: Theme = prev === 'light' ? 'dark' : 'light';
+      if (isBrowser()) {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      }
+      return next;
+    });
   }, []);
 
-  /**
-   * Set specific theme function
-   */
   const setTheme = useCallback((newTheme: Theme) => {
+    if (isBrowser()) {
+      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+    }
     setThemeState(newTheme);
   }, []);
 
-  /**
-   * Memoized context value
-   *
-   * LEARNING NOTE: useMemo prevents the context value object from being
-   * recreated on every render, which would cause all consumers to re-render.
-   */
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
@@ -177,21 +120,6 @@ export function ThemeProvider({ children, defaultTheme = 'light' }: ThemeProvide
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-// ============================================================================
-// Custom Hook
-// ============================================================================
-
-/**
- * Custom hook to access theme context
- *
- * WHY a custom hook:
- * - Provides type-safe access to the context
- * - Throws a helpful error if used outside the Provider
- * - Clean API: const { theme, toggleTheme } = useTheme();
- *
- * LEARNING NOTE: Always check for undefined context value.
- * This catches bugs where a component uses the hook but isn't wrapped in the Provider.
- */
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
 

@@ -1,13 +1,5 @@
 /**
- * ReadingProgress Component
- *
- * A fixed progress bar at the top of the page that shows
- * how far the user has scrolled through the article.
- *
- * WHY this pattern:
- * - Visual feedback for long articles
- * - Encourages reading completion
- * - Non-intrusive (thin bar at top)
+ * ReadingProgress Component — Razor-Thin 2px International Orange Progress Hairline
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -16,22 +8,19 @@ import { motion, useScroll, useSpring } from 'framer-motion';
 export function ReadingProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
+    stiffness: 120,
     damping: 30,
     restDelta: 0.001,
   });
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-primary-400 to-accent-500 origin-left z-50"
+      className="fixed top-0 left-0 right-0 h-[2px] bg-signal origin-left z-50"
       style={{ scaleX }}
     />
   );
 }
 
-/**
- * Estimated reading time remaining based on scroll position
- */
 export function useReadingProgress(totalMinutes: number) {
   const [minutesLeft, setMinutesLeft] = useState(totalMinutes);
   const [progress, setProgress] = useState(0);

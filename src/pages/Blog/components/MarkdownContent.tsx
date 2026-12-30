@@ -47,7 +47,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
     if (match[1]) {
       // **bold**
       nodes.push(
-        <strong key={match.index} className="font-semibold text-stone-900 dark:text-stone-50">
+        <strong key={match.index} className="font-semibold text-ink">
           {match[2]}
         </strong>
       );
@@ -63,7 +63,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={match.index}
-          className="px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-primary-600 dark:text-primary-400 text-[0.875em] font-mono"
+          className="px-1.5 py-0.5 rounded-md bg-surface-elevated border border-line text-ink text-[0.875em] font-mono"
         >
           {match[6]}
         </code>
@@ -74,7 +74,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
         <a
           key={match.index}
           href={match[9]}
-          className="text-primary-600 dark:text-primary-400 hover:underline"
+          className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal font-medium transition-colors"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -120,39 +120,53 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
   }, [code]);
 
   return (
-    <div className="group relative my-6 rounded-xl overflow-hidden bg-stone-900 dark:bg-stone-950 shadow-soft">
+    <div className="group relative my-6 rounded-xl overflow-hidden bg-[#0d0d10] border border-zinc-800">
       {/* Header bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-stone-800 dark:bg-stone-900 border-b border-stone-700">
+      <div className="flex items-center justify-between px-4 py-2 bg-zinc-900/90 border-b border-zinc-800">
         <div className="flex items-center gap-2">
-          {/* Terminal dots */}
-          <div className="flex gap-1.5">
-            <div className="w-3 h-3 rounded-full bg-red-500/80" />
-            <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-            <div className="w-3 h-3 rounded-full bg-green-500/80" />
-          </div>
-          {language && (
-            <span className="ml-2 text-xs font-mono text-stone-400 uppercase tracking-wider">
+          {language ? (
+            <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
               {language}
+            </span>
+          ) : (
+            <span className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
+              code
             </span>
           )}
         </div>
 
         <button
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs text-stone-400 hover:text-stone-200 hover:bg-stone-700 transition-all duration-200"
+          onClick={() => void handleCopy()}
+          className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-mono text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
           aria-label={copied ? 'Copied!' : 'Copy code'}
         >
           {copied ? (
             <>
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+              <svg
+                className="w-3.5 h-3.5 text-signal"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
-              Copied!
+              Copied
             </>
           ) : (
             <>
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"
+                />
               </svg>
               Copy
             </>
@@ -162,11 +176,11 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
 
       {/* Code content */}
       <div className="overflow-x-auto">
-        <pre className="p-4 text-sm leading-relaxed">
-          <code className="text-stone-300 font-mono">
+        <pre className="p-4 text-[13px] leading-relaxed">
+          <code className="text-zinc-200 font-mono">
             {code.split('\n').map((line, idx) => (
               <div key={idx} className="table-row">
-                <span className="table-cell pr-4 text-right text-stone-600 select-none text-xs w-8">
+                <span className="table-cell pr-4 text-right text-zinc-600 select-none text-xs w-8">
                   {idx + 1}
                 </span>
                 <span className="table-cell">{line || ' '}</span>
@@ -222,13 +236,7 @@ interface ChecklistBlock {
 }
 
 type Block =
-  | TextBlock
-  | HeaderBlock
-  | CodeBlockData
-  | ListBlock
-  | BlockquoteBlock
-  | HrBlock
-  | ChecklistBlock;
+  TextBlock | HeaderBlock | CodeBlockData | ListBlock | BlockquoteBlock | HrBlock | ChecklistBlock;
 
 // ============================================================================
 // Content Parser
@@ -360,7 +368,7 @@ function parseMarkdown(content: string): Block[] {
     if (olMatch) {
       flushChecklist();
       const text = olMatch[1]!;
-      if (currentList && currentList.ordered) {
+      if (currentList?.ordered) {
         currentList.items.push(text);
       } else {
         flushList();
@@ -402,7 +410,7 @@ function renderBlock(block: Block, index: number): React.ReactNode {
       return <CodeBlock key={index} code={block.code} language={block.language} />;
     case 'paragraph':
       return (
-        <p key={index} className="mb-4 text-stone-700 dark:text-stone-300 leading-relaxed">
+        <p key={index} className="mb-4 text-ink-secondary leading-relaxed">
           {renderInlineContent(block.content)}
         </p>
       );
@@ -412,39 +420,38 @@ function renderBlock(block: Block, index: number): React.ReactNode {
       return (
         <blockquote
           key={index}
-          className="my-6 pl-4 border-l-4 border-primary-500 dark:border-primary-400 bg-primary-50/50 dark:bg-primary-950/20 py-3 pr-4 rounded-r-lg"
+          className="my-6 pl-4 border-l-2 border-signal bg-surface py-3 pr-4 rounded-r-lg"
         >
-          <p className="text-stone-700 dark:text-stone-300 italic leading-relaxed">
+          <p className="text-ink-secondary italic leading-relaxed">
             {renderInlineContent(block.content)}
           </p>
         </blockquote>
       );
     case 'hr':
-      return (
-        <hr
-          key={index}
-          className="my-10 border-none h-px bg-gradient-to-r from-transparent via-stone-300 dark:via-stone-600 to-transparent"
-        />
-      );
+      return <hr key={index} className="my-10 border-none h-px bg-line" />;
     case 'checklist':
       return (
-        <ul key={index} className="my-4 space-y-2">
+        <ul key={index} className="my-4 space-y-2.5">
           {block.items.map((item, idx) => (
             <li key={idx} className="flex items-start gap-3">
               <span
-                className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                  item.checked
-                    ? 'bg-primary-500 border-primary-500 text-white'
-                    : 'border-stone-300 dark:border-stone-600'
+                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                  item.checked ? 'bg-ink border-ink text-canvas' : 'border-line-strong'
                 }`}
               >
                 {item.checked && (
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor">
+                  <svg
+                    className="w-2.5 h-2.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={3}
+                    stroke="currentColor"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
                 )}
               </span>
-              <span className="text-stone-700 dark:text-stone-300 leading-relaxed">
+              <span className="text-ink-secondary leading-relaxed">
                 {renderInlineContent(item.text)}
               </span>
             </li>
@@ -457,40 +464,51 @@ function renderBlock(block: Block, index: number): React.ReactNode {
 }
 
 function renderHeader(block: HeaderBlock, index: number) {
-  const baseClasses =
-    'font-display text-stone-900 dark:text-stone-50 scroll-mt-24 group';
+  const baseClasses = 'font-display font-semibold text-ink scroll-mt-24 group';
 
   switch (block.level) {
     case 1:
       return (
-        <h2 key={index} id={block.id} className={`${baseClasses} text-2xl md:text-3xl mt-12 mb-5`}>
+        <h2 key={index} id={block.id} className={`${baseClasses} text-xl md:text-2xl mt-10 mb-4`}>
           {renderInlineContent(block.content)}
-          <a href={`#${block.id}`} className="ml-2 opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-primary-500" aria-hidden>
+          <a
+            href={`#${block.id}`}
+            className="ml-2 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity text-signal"
+            aria-hidden
+          >
             #
           </a>
         </h2>
       );
     case 2:
       return (
-        <h3 key={index} id={block.id} className={`${baseClasses} text-xl md:text-2xl mt-10 mb-4`}>
+        <h3 key={index} id={block.id} className={`${baseClasses} text-lg md:text-xl mt-8 mb-3`}>
           {renderInlineContent(block.content)}
-          <a href={`#${block.id}`} className="ml-2 opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-primary-500" aria-hidden>
+          <a
+            href={`#${block.id}`}
+            className="ml-2 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity text-signal"
+            aria-hidden
+          >
             #
           </a>
         </h3>
       );
     case 3:
       return (
-        <h4 key={index} id={block.id} className={`${baseClasses} text-lg md:text-xl mt-8 mb-3`}>
+        <h4 key={index} id={block.id} className={`${baseClasses} text-base md:text-lg mt-6 mb-2`}>
           {renderInlineContent(block.content)}
-          <a href={`#${block.id}`} className="ml-2 opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity text-primary-500" aria-hidden>
+          <a
+            href={`#${block.id}`}
+            className="ml-2 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity text-signal"
+            aria-hidden
+          >
             #
           </a>
         </h4>
       );
     case 4:
       return (
-        <h5 key={index} id={block.id} className={`${baseClasses} text-base md:text-lg mt-6 mb-2 font-medium`}>
+        <h5 key={index} id={block.id} className={`${baseClasses} text-sm md:text-base mt-5 mb-2`}>
           {renderInlineContent(block.content)}
         </h5>
       );
@@ -505,22 +523,18 @@ function renderList(block: ListBlock, index: number) {
     <Tag
       key={index}
       className={`my-4 space-y-2 ${
-        block.ordered
-          ? 'list-decimal pl-6 marker:text-primary-500 dark:marker:text-primary-400 marker:font-semibold'
-          : 'pl-1'
+        block.ordered ? 'list-decimal pl-6 marker:text-ink-muted marker:font-mono' : 'pl-1'
       }`}
     >
       {block.items.map((item, idx) => (
         <li
           key={idx}
-          className={`text-stone-700 dark:text-stone-300 leading-relaxed ${
-            block.ordered
-              ? 'pl-1'
-              : 'flex items-start gap-3'
+          className={`text-ink-secondary leading-relaxed ${
+            block.ordered ? 'pl-1' : 'flex items-start gap-3'
           }`}
         >
           {!block.ordered && (
-            <span className="mt-2 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-primary-500 dark:bg-primary-400" />
+            <span className="mt-2.5 flex-shrink-0 w-1 h-1 rounded-full bg-signal" />
           )}
           <span>{renderInlineContent(item)}</span>
         </li>
